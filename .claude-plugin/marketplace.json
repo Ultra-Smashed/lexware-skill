@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "lexware",
-      "description": "Erledigt Buchhaltungsaufgaben in Lexware Office: Rechnungen aus einem Satz, Belege hochladen, offene Posten und Mahnungen, Angebote aus Notizen oder Sprachmemo, Monatsüberblick. Mit lokalem Server für den direkten Zugriff.",
+      "description": "Erledigt Buchhaltungsaufgaben in Lexware Office: Rechnungen aus einem Satz, Belege hochladen, offene Posten und Mahnungen, Angebote aus Notizen oder Sprachmemo, Monatsüberblick. Mit lokalem Server für den direkten Zugriff und optionalem Datenschutz-Modus.",
       "source": "./",
       "category": "productivity"
     }

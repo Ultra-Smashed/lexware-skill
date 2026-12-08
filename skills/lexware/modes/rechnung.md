@@ -8,7 +8,7 @@ Ziel: Aus einem Satz wird ein fertiger Rechnungsentwurf in Lexware.
    - „8 Stunden Beratung“ → quantity 8, unitName „Stunde“, name „Beratung“
    - „Pauschale Logo 1.200“ → quantity 1, unitName „Pauschal“, netAmount 1200
    - Preise ohne Zusatz sind netto, außer der Mensch sagt „brutto“ oder ist Kleinunternehmer.
-2. **Kunde finden.** `kontakt NAME` bzw. `GET /v1/contacts?name=NAME`.
+2. **Kunde finden.** `kontakt NAME` bzw. `GET /v1/contacts?name=NAME`. Im Datenschutz-Modus per Kundennummer oder Kürzel (`kontakt 10023`, `GET /v1/contacts?number=10023`) und keine neuen Kontakte anlegen, siehe `references/datenschutz.md`.
    - Ein Treffer: nimm ihn.
    - Mehrere: zeig sie kurz und frag, welcher.
    - Keiner: frag nach Firmenname, Anschrift und E-Mail und leg den Kontakt nach Okay an (`POST /v1/contacts` mit `roles: {"customer": {}}`). Alternativ Rechnung mit Adresse ohne Kontakt.

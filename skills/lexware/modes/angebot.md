@@ -19,7 +19,7 @@ Ziel: Aus einem Sprachmemo oder Notizen nach dem Kundentermin wird ein fertiges 
 
 „Müller hat zugesagt, mach die Rechnung“:
 1. Angebot finden: `voucherlist` mit `voucherType=quotation`, `voucherStatus=any`, Kunde filtern. Bei mehreren das neueste nehmen und nachfragen.
-2. `GET /v1/quotations/{id}`, Positionen übernehmen. Leistungsdatum oder -zeitraum erfragen, falls nicht klar.
+2. `GET /v1/quotations/{id}`, Positionen übernehmen. Im Datenschutz-Modus als `address` nur `{"contactId": …}` mitschicken. Leistungsdatum oder -zeitraum erfragen, falls nicht klar.
 3. Zusammenfassung zeigen, nach Okay `POST /v1/invoices?precedingSalesVoucherId={id}`.
 4. Bei 406 (Angebot noch Entwurf, Alternativpositionen, nicht erlaubter Schritt): Rechnung ohne Verknüpfung mit denselben Positionen anlegen, im Einleitungstext „gemäß Angebot {Nummer}“. Sag kurz, warum.
 

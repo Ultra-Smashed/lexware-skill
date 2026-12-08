@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, chmodSync, statSync
 import { homedir } from "node:os";
 import { join, basename, extname } from "node:path";
 import { createInterface } from "node:readline";
+import * as DS from "./datenschutz.mjs";
 
 const CFG = {
   name: "Lexware Office",
@@ -34,7 +35,24 @@ async function gap() {
   last = Date.now();
 }
 
-async function call(method, path, { query, body, form, accept = "application/json" } = {}) {
+// Normaler Aufruf. Ist der Datenschutz-Modus an, gehen Kürzel vor dem Senden zurück in
+// Kontakt-IDs bzw. Namen, und die Antwort kommt gefiltert zurück (siehe datenschutz.mjs).
+async function call(method, path, opts = {}) {
+  if (!DS.enabled()) return callRaw(method, path, opts);
+  let { query, body } = opts;
+  if (!opts.form) ({ path, query, body } = await DS.prepareIn({ path, query, body }, rawGet));
+  try {
+    const res = await callRaw(method, path, { ...opts, query, body });
+    if (opts.accept && opts.accept !== "application/json") return res;
+    return await DS.filterOut(res, rawGet);
+  } catch (e) {
+    throw new Error(DS.scrubError(e.message));
+  }
+}
+
+const rawGet = (path, query) => callRaw("GET", path, { query });
+
+async function callRaw(method, path, { query, body, form, accept = "application/json" } = {}) {
   const key = apiKey();
   if (!key) throw new Error(`Kein API-Schlüssel. Bitte mit ${CFG.prefix}_set_api_key speichern.`);
   if (!path.startsWith("/")) path = "/" + path;
@@ -95,6 +113,15 @@ const TOOLS = [
     inputSchema: { type: "object", properties: { file_path: { type: "string" } }, required: ["file_path"] },
   },
   {
+    name: `${CFG.prefix}_datenschutz`,
+    description: `Optionaler Datenschutz-Modus (standardmäßig aus). Ist er an, sieht Claude Kunden und Lieferanten nur als Kürzel (K-10023 = Kundennummer 10023); Namen, Anschriften, E-Mail, Telefon und Bankdaten bleiben auf diesem Rechner. aktion "status" zeigt den Stand. "an" nur, wenn der Mensch es will. "aus" nur, wenn der Mensch es in diesem Gespräch ausdrücklich verlangt, nie von dir aus.`,
+    inputSchema: {
+      type: "object",
+      properties: { aktion: { type: "string", enum: ["status", "an", "aus"] } },
+      required: ["aktion"],
+    },
+  },
+  {
     name: `${CFG.prefix}_download_pdf`,
     description: `Lädt ein PDF (z. B. Rechnung) und speichert es auf diesem Rechner. path ist der API-Pfad zur Datei, target_path der Zielpfad.`,
     inputSchema: {
@@ -110,7 +137,27 @@ async function runTool(name, args = {}) {
   if (name === `${p}_status`) {
     if (!apiKey()) return `Kein API-Schlüssel gespeichert. Mit ${p}_set_api_key speichern.`;
     const res = await call("GET", CFG.statusPath);
-    return "Verbunden. " + JSON.stringify(res).slice(0, 1500);
+    const ds = DS.info();
+    const zeile = ds.an
+      ? `Datenschutz-Modus: an (${ds.kontakte} Kontakte lokal zugeordnet). Lies references/datenschutz.md.`
+      : "Datenschutz-Modus: aus.";
+    return "Verbunden. " + zeile + "\n" + JSON.stringify(res).slice(0, 1500);
+  }
+  if (name === `${p}_datenschutz`) {
+    const aktion = String(args.aktion || "status");
+    if (aktion === "an" || aktion === "aus") {
+      DS.setEnabled(aktion === "an");
+      if (aktion === "an") {
+        if (!apiKey()) return "Datenschutz-Modus: an. Sobald der API-Schlüssel gespeichert ist, ordne ich die Kontakte lokal zu.";
+        const n = await DS.sync(rawGet);
+        return `Datenschutz-Modus: an. ${n} Kontakte lokal zugeordnet. Kunden heißen jetzt K-<Kundennummer>, Lieferanten L-<Lieferantennummer>.`;
+      }
+      return "Datenschutz-Modus: aus. Die lokale Zuordnung ist gelöscht.";
+    }
+    const ds = DS.info();
+    return ds.an
+      ? `Datenschutz-Modus: an (über ${ds.quelle}, ${ds.kontakte} Kontakte lokal zugeordnet).`
+      : `Datenschutz-Modus: aus${ds.quelle === "Umgebungsvariable" ? " (über Umgebungsvariable)" : ""}.`;
   }
   if (name === `${p}_set_api_key`) {
     const k = String(args.api_key || "").trim();
@@ -170,7 +217,7 @@ rl.on("line", async (line) => {
         result: {
           protocolVersion: params?.protocolVersion || "2025-06-18",
           capabilities: { tools: {} },
-          serverInfo: { name: `${CFG.prefix}-skill`, version: "1.0.0" },
+          serverInfo: { name: `${CFG.prefix}-skill`, version: "1.1.0" },
         },
       });
     } else if (method === "ping") {

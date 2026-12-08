@@ -1,6 +1,6 @@
 # Lexware-Skill
 
-Ein Skill für Claude. Der Lexware-Skill verbindet Claude mit Lexware Office. Du sagst „Rechnung an Müller, acht Stunden Beratung“, und der Entwurf liegt in Lexware. Dazu Belege aus Quittungsfotos, offene Posten mit fertiger Zahlungserinnerung, Angebote aus einem Sprachmemo und ein Monatsüberblick. Alles landet als Entwurf, festschreiben und versenden machst du selbst. Kostenlos, MIT-Lizenz.
+Ein Skill für Claude. Der Lexware-Skill verbindet Claude mit Lexware Office. Du sagst „Rechnung an Müller, acht Stunden Beratung“, und der Entwurf liegt in Lexware. Dazu Belege aus Quittungsfotos, offene Posten mit fertiger Zahlungserinnerung, Angebote aus einem Sprachmemo und ein Monatsüberblick. Alles landet als Entwurf, festschreiben und versenden machst du selbst. Wer Kundennamen und Kontaktdaten nicht an Claude geben will, schaltet den optionalen [Datenschutz-Modus](#datenschutz) ein. Kostenlos, MIT-Lizenz.
 
 | Modul | Was es macht |
 | --- | --- |
@@ -84,16 +84,55 @@ Einfach schreiben, was du brauchst, zum Beispiel:
 
 Der Skill legt alles als Entwurf an. Festschreiben, versenden und als bezahlt markieren machst du in Lexware. Das ist Absicht: Eine festgeschriebene Rechnung lässt sich nicht mehr ändern.
 
+## Datenschutz
+
+**Ohne Datenschutz-Modus (Standard):** Was du Claude schreibst und was Claude aus Lexware liest, geht an Anthropic. Dazu gehören Kundennamen, Anschriften, Beträge und Leistungen. Der API-Schlüssel bleibt auf deinem Rechner, und alles landet nur als Entwurf. Anthropic verarbeitet die Daten in den USA.
+
+Arbeitest du mit Daten deiner Kunden, brauchst du in der Regel einen Auftragsverarbeitungsvertrag (AVV). Anthropic bietet ihn für die gewerblichen Angebote an (Claude Team, Enterprise und die API), nicht für Free, Pro und Max. Stand Dezember 2026, keine Rechtsberatung.
+
+### Optionaler Datenschutz-Modus
+
+Der Modus ist standardmäßig aus. Schalte ihn ein, wenn Namen, Anschriften und Kontaktdaten deiner Kunden und Lieferanten deinen Rechner nicht verlassen sollen.
+
+| Claude sieht | Bleibt auf deinem Rechner |
+| --- | --- |
+| Kürzel statt Namen: `K-10023` für Kundennummer 10023, `L-70001` für Lieferanten | Namen von Firmen und Personen |
+| Beträge, Steuersätze, Rechnungsnummern, Daten | Anschrift, E-Mail, Telefon |
+| Leistungsbezeichnungen und Beschreibungen (Namen darin werden ersetzt) | IBAN, USt-ID, Steuernummer, Notizen am Kontakt |
+
+**Einschalten** geht auf drei Wegen:
+
+- Im Chat: „Schalte im Lexware-Skill den Datenschutz-Modus ein.“
+- In Claude Code mit dem Skript: `python3 ~/.claude/skills/lexware/scripts/lexware.py datenschutz an`
+- Fest per Umgebungsvariable `LEXWARE_DATENSCHUTZ=1`. Dann kann Claude den Modus nicht ausschalten.
+
+Ausschalten geht genauso mit `aus`. Claude schaltet ihn nur aus, wenn du es ausdrücklich sagst.
+
+**Was sich ändert:** Du nennst Kunden mit ihrer Kundennummer, zum Beispiel „Rechnung an 10023, 8 Stunden Beratung à 95 Euro“. Neue Kunden legst du selbst in Lexware an. Belege lädt Claude nur hoch und sieht sie sich nicht an. Erinnerungstexte für E-Mails bekommen einen Platzhalter für den Namen.
+
+**So funktioniert es:** Der lokale Server (`mcp/datenschutz.mjs`) bzw. das Skript (`scripts/datenschutz.py`) filtert jede Antwort von Lexware, bevor Claude sie sieht. Beim Anlegen setzt er die Kürzel wieder in echte Kontakte um. Die Zuordnung liegt in `~/.config/lexware-skill/kontakte-lokal.json` (nur für dich lesbar) und wird beim Ausschalten gelöscht.
+
+**Grenzen:**
+
+- Was du selbst schreibst oder hochlädst, geht an Claude. Steht ein Name in deiner Nachricht, ist er gesendet.
+- Namen in Freitexten erkennt der Filter nur, wenn sie als Kontakt in Lexware stehen und mindestens drei Buchstaben haben.
+- In der Claude-App (Vorbereitungsmodus) gibt es keinen lokalen Filter. Claude arbeitet dort nur mit Platzhaltern, wenn du Kunden per Nummer nennst.
+- In Claude Code hat Claude Zugriff auf dein Terminal. Der Skill verbietet Claude, die Zuordnungsdatei zu lesen oder Lexware am Filter vorbei aufzurufen, technisch verhindern kann er das dort nicht. Am dichtesten ist der Modus in Claude Desktop mit dem Plugin, wenn Claude dort keine weiteren Datei- oder Terminal-Werkzeuge hat.
+- Die Daten sind pseudonym, nicht anonym. Für dich bleiben sie personenbezogen, weil du die Zuordnung hast. Bei wenigen Kunden können Betrag, Datum und Leistung zusammen verraten, wer gemeint ist. Der Modus verringert, was an Anthropic geht. Einen AVV ersetzt er nicht.
+- Für Berufsgeheimnisträger wie Steuerberater oder Anwälte hilft der Modus, er beantwortet die Frage nach der Verschwiegenheitspflicht aber nicht. Das klärst du mit deiner Kammer oder deinem Datenschutzbeauftragten.
+
 ## Dateien
 
 ```
 skills/lexware/SKILL.md            Ablauf, Module, Regeln
 skills/lexware/modes/               eine Anleitung pro Modul
 skills/lexware/references/          Nachschlagewerk
-skills/lexware/scripts/             Hilfsskripte (Python 3, ohne Zusatzpakete)
+skills/lexware/scripts/             Hilfsskripte (Python 3, ohne Zusatzpakete), datenschutz.py = Filter
 mcp/server.mjs                      lokaler Server für das Plugin (Node.js 18+, ohne Zusatzpakete)
+mcp/datenschutz.mjs                 Filter für den optionalen Datenschutz-Modus
+tests/test_datenschutz.py           Test des Datenschutz-Modus mit nachgebautem Lexware-Server
 .mcp.json                           bindet den Server ins Plugin ein
-lexware.zip                       derselbe Skill-Ordner als ZIP für die Claude-App
+lexware.zip                         derselbe Skill-Ordner als ZIP für die Claude-App
 .claude-plugin/                     plugin.json, marketplace.json
 ```
 
@@ -101,7 +140,7 @@ Nach einer Änderung im Skill-Ordner die ZIP neu bauen: `cd skills && zip -r ../
 
 **Keine Steuerberatung.** Der Skill ordnet, prüft und rechnet. Steuerliche Fragen klärst du mit deinem Steuerberater.
 
-Nicht mit einem echten Konto getestet, gebaut nach der offiziellen API-Dokumentation. Alles Schreibende passiert als Entwurf und erst nach deinem Okay. Fehler gern als Issue melden.
+Nicht mit einem echten Konto getestet, gebaut nach der offiziellen API-Dokumentation. Den Datenschutz-Modus prüft `python3 tests/test_datenschutz.py` gegen einen nachgebauten Lexware-Server mit erfundenen Kunden. Alles Schreibende passiert als Entwurf und erst nach deinem Okay. Fehler gern als Issue melden.
 
 Anleitung: [thanisch.co/wissen/guides/lexware-skill-claude](https://thanisch.co/wissen/guides/lexware-skill-claude)
 

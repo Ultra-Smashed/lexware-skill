@@ -5,7 +5,7 @@ Ziel: Quittungen und Eingangsrechnungen landen sauber in Lexware.
 ## Mit Zugang (Weg A oder B)
 
 1. **Dateien sammeln.** Einzelne Dateien oder ein Ordner. Erlaubt: pdf, jpg, png, xml, je max. 5 MB. Größere Fotos vorher verkleinern (z. B. mit Python/Pillow auf 2000 px lange Kante, JPEG Qualität 85). HEIC vorher in JPG umwandeln.
-2. **Kurz ansehen.** Öffne jedes Bild bzw. die erste PDF-Seite und notiere Datum, Händler, Betrag. So merkst du, wenn etwas kein Beleg ist (Screenshot, privates Foto) oder doppelt ist. Private Belege nicht hochladen, sondern nachfragen.
+2. **Kurz ansehen** (nicht im Datenschutz-Modus, dort nur hochladen). Öffne jedes Bild bzw. die erste PDF-Seite und notiere Datum, Händler, Betrag. So merkst du, wenn etwas kein Beleg ist (Screenshot, privates Foto) oder doppelt ist. Private Belege nicht hochladen, sondern nachfragen.
 3. **Hochladen.** `python3 scripts/lexware.py beleg DATEI …` bzw. `lexware_upload_voucher` je Datei. Hat der Mensch „lad alle hoch“ gesagt, frag nicht nochmal nach.
 4. **Abgeben:** Tabelle mit Datei, Datum, Händler, Betrag, hochgeladen ja/nein. Dann: „Lexware liest die Belege jetzt aus. Unter Belege → Zu prüfen kurz kontrollieren und die Kategorie bestätigen.“
 

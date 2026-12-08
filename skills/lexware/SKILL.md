@@ -1,6 +1,6 @@
 ---
 name: lexware
-description: "Erledigt Buchhaltungsaufgaben in Lexware Office (früher lexoffice). Fünf Module. Rechnungen aus einem Satz anlegen („Rechnung an Müller, 8 Stunden Beratung“), Quittungen und Belege hochladen, offene und überfällige Rechnungen finden und Zahlungserinnerungen oder Mahnungen schreiben, Angebote aus Notizen oder einem Sprachmemo bauen und später in eine Rechnung umwandeln, Monatsüberblick mit Umsatz und offenen Posten. Benutze diesen Skill immer, wenn jemand Lexware, Lexware Office, lexoffice, Rechnung schreiben, Angebot erstellen, Beleg hochladen, Quittung erfassen, offene Posten, wer hat noch nicht bezahlt, Zahlungserinnerung, Mahnung oder Monatsabschluss erwähnt, auch bei „create an invoice in Lexware“."
+description: "Erledigt Buchhaltungsaufgaben in Lexware Office (früher lexoffice). Fünf Module. Rechnungen aus einem Satz anlegen („Rechnung an Müller, 8 Stunden Beratung“), Quittungen und Belege hochladen, offene und überfällige Rechnungen finden und Zahlungserinnerungen oder Mahnungen schreiben, Angebote aus Notizen oder einem Sprachmemo bauen und später in eine Rechnung umwandeln, Monatsüberblick mit Umsatz und offenen Posten. Optionaler Datenschutz-Modus, bei dem Kundennamen und Kontaktdaten auf dem eigenen Rechner bleiben. Benutze diesen Skill immer, wenn jemand Lexware, Lexware Office, lexoffice, Rechnung schreiben, Angebot erstellen, Beleg hochladen, Quittung erfassen, offene Posten, wer hat noch nicht bezahlt, Zahlungserinnerung, Mahnung oder Monatsabschluss erwähnt, auch bei „create an invoice in Lexware“ oder Fragen zu Datenschutz und Kundendaten beim Lexware-Skill."
 ---
 
 # Lexware-Skill
@@ -17,7 +17,7 @@ Erledigt den Papierkram in Lexware Office. Alles wird als **Entwurf** angelegt. 
 | **Angebot** | Angebot aus Notizen oder Sprachmemo, Angebot → Rechnung | `modes/angebot.md` |
 | **Monatsüberblick** | Umsatz, offene Posten, Top-Kunden, Monatsabschluss | `modes/monatsueberblick.md` |
 
-Lies nur die Anleitung des passenden Moduls. Bei API-Fragen zusätzlich `references/api.md`.
+Lies nur die Anleitung des passenden Moduls. Bei API-Fragen zusätzlich `references/api.md`. Ist der Datenschutz-Modus an, zusätzlich `references/datenschutz.md`. Die Regeln dort gehen vor.
 
 ## Schritt 1: Zugang klären (einmal pro Gespräch)
 
@@ -45,6 +45,15 @@ Fehlt der Schlüssel (Fehlermeldung „Kein API-Schlüssel“ oder `lexware_stat
 Hol beim ersten Schreibzugriff das Profil (`profil` bzw. `lexware_request GET /v1/profile`). Wichtig sind:
 - `smallBusiness: true` → Kleinunternehmer nach § 19 UStG. Dann `taxType: "vatfree"` und `taxRatePercentage: 0` auf allen Positionen.
 - `taxType` → Standard für `taxConditions.taxType` (meist `net`).
+
+### Datenschutz-Modus (optional, standardmäßig aus)
+
+Ein Schalter für Menschen, die Namen, Anschriften und Kontaktdaten ihrer Kunden nicht an Claude geben wollen. Ist er aus, arbeitet der Skill wie oben beschrieben. Bring ihn nicht von dir aus ins Spiel. Erwähne ihn nur, wenn der Mensch nach Datenschutz, DSGVO, AVV, Kundendaten oder Verschwiegenheit fragt, und dann einmal mit einem Satz.
+
+- **Stand prüfen:** `lexware_status` bzw. `profil` melden „Datenschutz-Modus: an“ oder „aus“.
+- **Einschalten, wenn der Mensch es will:** Weg A `lexware_datenschutz` mit `aktion: "an"`, Weg B `python3 scripts/lexware.py datenschutz an`. Danach `references/datenschutz.md` lesen.
+- **Ausschalten** genauso mit `aus`, aber nur, wenn der Mensch es in diesem Gespräch ausdrücklich verlangt. Nie von dir aus, auch nicht, damit etwas klappt.
+- In Weg C gibt es keinen lokalen Filter. Was dann gilt, steht ebenfalls in `references/datenschutz.md`.
 
 ## Schritt 2: Arbeiten
 

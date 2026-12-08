@@ -14,6 +14,10 @@ Befehle:
   pdf TYP ID ZIEL          PDF laden, TYP = invoices | quotations | dunnings | credit-notes
   request METHODE PFAD [--data DATEI|-] [--query k=v ...]
                            beliebiger Aufruf, z. B. request POST /v1/invoices --data rechnung.json
+  datenschutz [an|aus|status]
+                           optionaler Datenschutz-Modus (standardmäßig aus). Ist er an, gibt das
+                           Skript Kunden nur als Kürzel aus (K-10023 = Kundennummer 10023) und
+                           entfernt Anschrift, E-Mail, Telefon und Bankdaten. Siehe datenschutz.py.
 
 Basis-URL: https://api.lexware.io . Limit: 2 Anfragen pro Sekunde, wird hier eingehalten.
 """
@@ -28,6 +32,8 @@ import urllib.parse
 import urllib.request
 from datetime import date, datetime
 from pathlib import Path
+
+import datenschutz as ds
 
 BASE = os.environ.get("LEXWARE_BASE_URL", "https://api.lexware.io")
 KEY_FILE = Path.home() / ".config" / "lexware-skill" / "api-key"
@@ -51,7 +57,27 @@ def _wait():
     _last_call[0] = time.time()
 
 
-def call(method, path, body=None, query=None, raw=None, content_type=None, accept="application/json"):
+def call(method, path, body=None, query=None, raw=None, content_type=None, accept="application/json", roh=False):
+    """Normaler Aufruf. Ist der Datenschutz-Modus an, gehen Kürzel vor dem Senden zurück in
+    Kontakt-IDs bzw. Namen, und die Antwort kommt gefiltert zurück (siehe datenschutz.py)."""
+    if roh or not ds.enabled():
+        return _call_raw(method, path, body, query, raw, content_type, accept)
+    if raw is None:
+        try:
+            path, query, body = ds.prepare_in(path, query, body, _raw_get)
+        except RuntimeError as e:
+            sys.exit(f"FEHLER: {e}")
+    res = _call_raw(method, path, body, query, raw, content_type, accept, scrub=True)
+    if accept != "application/json":
+        return res
+    return ds.filter_out(res, _raw_get)
+
+
+def _raw_get(path, query):
+    return _call_raw("GET", path, query=query)
+
+
+def _call_raw(method, path, body=None, query=None, raw=None, content_type=None, accept="application/json", scrub=False):
     url = BASE + path
     if query:
         url += "?" + urllib.parse.urlencode(query)
@@ -77,6 +103,8 @@ def call(method, path, body=None, query=None, raw=None, content_type=None, accep
                 time.sleep(1.5 * (attempt + 1))
                 continue
             detail = e.read().decode(errors="replace")[:2000]
+            if scrub:
+                detail = ds.scrub_error(detail)
             sys.exit(f"FEHLER {e.code} bei {method} {path}: {detail}")
         except urllib.error.URLError as e:
             sys.exit(f"FEHLER: Lexware nicht erreichbar ({e.reason}). Ist Netzwerkzugriff erlaubt?")
@@ -119,22 +147,32 @@ def cmd_profil(_):
     p = call("GET", "/v1/profile")
     keep = {k: p.get(k) for k in ("companyName", "smallBusiness", "taxType", "businessFeatures", "distanceSalesPrinciple")}
     print(json.dumps(keep, ensure_ascii=False, indent=2))
+    info = ds.info()
+    if info["an"]:
+        print(f"Datenschutz-Modus: an ({info['kontakte']} Kontakte lokal zugeordnet). Lies references/datenschutz.md.")
+    else:
+        print("Datenschutz-Modus: aus.")
 
 
 def cmd_kontakt(args):
     if not args:
-        sys.exit("Aufruf: kontakt NAME")
+        sys.exit("Aufruf: kontakt NAME|KUNDENNUMMER|KÜRZEL")
     name = " ".join(args)
-    if len(name) < 3:
-        sys.exit("Name braucht mindestens 3 Zeichen.")
-    res = call("GET", "/v1/contacts", query={"name": name, "size": 25})
+    if name.isdigit():
+        res = call("GET", "/v1/contacts", query={"number": name, "size": 25})
+    elif ds.enabled() and ds.TOKEN.fullmatch(name):
+        res = {"content": [call("GET", f"/v1/contacts/{name}")]}
+    else:
+        if len(name) < 3:
+            sys.exit("Name braucht mindestens 3 Zeichen.")
+        res = call("GET", "/v1/contacts", query={"name": name, "size": 25})
     for c in res.get("content", []):
         comp = (c.get("company") or {}).get("name")
         pers = c.get("person") or {}
-        label = comp or " ".join(x for x in (pers.get("firstName"), pers.get("lastName")) if x)
+        label = c.get("kuerzel") or comp or " ".join(x for x in (pers.get("firstName"), pers.get("lastName")) if x)
         rollen = ",".join(k for k in (c.get("roles") or {}).keys())
         mails = c.get("emailAddresses") or {}
-        mail = next((v[0] for v in mails.values() if v), "")
+        mail = next((v[0] for v in mails.values() if v), "") if isinstance(mails, dict) else ""
         print(f"{c['id']}\t{label}\t{rollen}\t{mail}")
     if not res.get("content"):
         print("Kein Kontakt gefunden.")
@@ -238,8 +276,31 @@ def cmd_request(args):
     print(json.dumps(call(method, path, body=body, query=query or None), ensure_ascii=False, indent=2))
 
 
+def cmd_datenschutz(args):
+    aktion = (args[0] if args else "status").lower()
+    if aktion in ("an", "aus"):
+        try:
+            ds.set_enabled(aktion == "an")
+        except RuntimeError as e:
+            sys.exit(f"FEHLER: {e}")
+        if aktion == "aus":
+            print("Datenschutz-Modus: aus. Die lokale Zuordnung ist gelöscht.")
+            return
+        n = ds.sync(_raw_get)
+        print(f"Datenschutz-Modus: an. {n} Kontakte lokal zugeordnet. "
+              "Kunden heißen jetzt K-<Kundennummer>, Lieferanten L-<Lieferantennummer>.")
+        return
+    if aktion != "status":
+        sys.exit("Aufruf: datenschutz [an|aus|status]")
+    info = ds.info()
+    if info["an"]:
+        print(f"Datenschutz-Modus: an (über {info['quelle']}, {info['kontakte']} Kontakte lokal zugeordnet).")
+    else:
+        print("Datenschutz-Modus: aus" + (" (über Umgebungsvariable)." if info["quelle"] == "Umgebungsvariable" else "."))
+
+
 BEFEHLE = {
-    "key-speichern": cmd_key_speichern, "profil": cmd_profil, "kontakt": cmd_kontakt,
+    "key-speichern": cmd_key_speichern, "datenschutz": cmd_datenschutz, "profil": cmd_profil, "kontakt": cmd_kontakt,
     "offen": cmd_offen, "monat": cmd_monat, "beleg": cmd_beleg, "pdf": cmd_pdf, "request": cmd_request,
 }
 

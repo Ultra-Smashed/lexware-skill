@@ -15,7 +15,7 @@ Ziel: Der Mensch weiß in einer Minute, wer ihm wie viel schuldet, und hat die p
    - 1–14 Tage: freundliche **Zahlungserinnerung** (Kontrolle, ob die Rechnung angekommen ist)
    - 15–30 Tage: **1. Mahnung**, sachlich, neue Frist 7–10 Tage
    - ab 30 Tage nach der ersten Mahnung: **2. Mahnung**, bestimmt, Hinweis auf nächste Schritte (Mahnbescheid, Inkasso). Nur nennen, wenn der Mensch das wirklich vorhat.
-4. **Text schreiben.** Kurz, ohne Vorwurf, mit Rechnungsnummer, Datum, Betrag, neuer Frist (konkretes Datum) und Bankverbindung-Hinweis („wie auf der Rechnung angegeben“). Der Mensch kann den Ton wählen: freundlich, neutral, bestimmt.
+4. **Text schreiben.** Im Datenschutz-Modus mit Platzhalter `{Name}` statt des Namens. Kurz, ohne Vorwurf, mit Rechnungsnummer, Datum, Betrag, neuer Frist (konkretes Datum) und Bankverbindung-Hinweis („wie auf der Rechnung angegeben“). Der Mensch kann den Ton wählen: freundlich, neutral, bestimmt.
 5. **Optional in Lexware anlegen.** Will der Mensch die Mahnung als Dokument: `POST /v1/dunnings?precedingSalesVoucherId=<id>` (Body in `references/api.md`). Ist immer ein Entwurf. Danach in Lexware prüfen und versenden.
 
 ## Recht in Kürze (nur erwähnen, wenn gefragt oder relevant)

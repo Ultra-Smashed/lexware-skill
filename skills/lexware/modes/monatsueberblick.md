@@ -10,7 +10,7 @@ Ziel: In 30 Sekunden sehen, wie der Monat gelaufen ist und was noch offen ist.
    - **Umsatz** (brutto, Rechnungen minus Gutschriften, nur festgeschriebene) und Anzahl Rechnungen
    - **Ausgaben** laut Eingangsbelegen
    - **Offen** und **überfällig** (Summe, Anzahl)
-   - **Top 5 Kunden** im Monat
+   - **Top 5 Kunden** im Monat (im Datenschutz-Modus als Kürzel, z. B. K-10023)
    - **Ungeprüfte Belege** in Lexware
    - Vergleich zum Vormonat, wenn der Mensch das will (zweiten Monat genauso abfragen)
 4. **Drei To-dos** daraus ableiten, z. B. „3 überfällige Rechnungen anmahnen“, „12 Belege in Lexware prüfen“, „Rechnung für Projekt X fehlt noch?“
