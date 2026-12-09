@@ -2,6 +2,8 @@
 
 Ziel: Aus einem Satz wird ein fertiger Rechnungsentwurf in Lexware.
 
+> **Über den offiziellen Lexware-Connector (Weg D):** Der Ablauf bleibt gleich, nur die Werkzeuge sind andere. Welche, steht in `references/connector.md`.
+
 ## Ablauf
 
 1. **Satz zerlegen.** Kunde, Leistung, Menge, Einheit, Preis, Leistungsdatum oder -zeitraum, Zahlungsziel.

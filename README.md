@@ -1,6 +1,6 @@
 # Lexware-Skill
 
-Ein Skill für Claude. Der Lexware-Skill verbindet Claude mit Lexware Office. Du sagst „Rechnung an Müller, acht Stunden Beratung“, und der Entwurf liegt in Lexware. Dazu Belege aus Quittungsfotos, offene Posten mit fertiger Zahlungserinnerung, Angebote aus einem Sprachmemo und ein Monatsüberblick. Alles landet als Entwurf, festschreiben und versenden machst du selbst. Wer Kundennamen und Kontaktdaten nicht an Claude geben will, schaltet den optionalen [Datenschutz-Modus](#datenschutz) ein. Kostenlos, MIT-Lizenz.
+Ein Skill für Claude. Der Lexware-Skill verbindet Claude mit Lexware Office. Du sagst „Rechnung an Müller, acht Stunden Beratung“, und der Entwurf liegt in Lexware. Dazu Belege aus Quittungsfotos, offene Posten mit fertiger Zahlungserinnerung, Angebote aus einem Sprachmemo und ein Monatsüberblick. Alles landet als Entwurf, festschreiben und versenden machst du selbst. Der Skill arbeitet über sein eigenes Plugin, ein Skript oder optional über den [offiziellen Lexware-Connector](#offizieller-lexware-connector-optional). Wer Kundennamen und Kontaktdaten nicht an Claude geben will, schaltet den optionalen [Datenschutz-Modus](#datenschutz) ein. Kostenlos, MIT-Lizenz.
 
 | Modul | Was es macht |
 | --- | --- |
@@ -13,7 +13,7 @@ Ein Skill für Claude. Der Lexware-Skill verbindet Claude mit Lexware Office. Du
 ## Was du brauchst
 
 - Lexware Office im Tarif XL. Nur dort gibt es die Public API, und nur Admins können Schlüssel anlegen.
-- Für den direkten Zugriff: Claude Code oder Claude Desktop mit dem Plugin. Die Claude-App im Browser und auf dem Handy erreicht Lexware nicht direkt (siehe unten).
+- Für den direkten Zugriff: Claude Code, Claude Desktop mit dem Plugin oder der offizielle Lexware-Connector. Ohne eins davon arbeitet der Skill im Vorbereitungsmodus (siehe unten).
 - Ein Claude-Konto mit eingeschalteter Code-Ausführung.
 
 ## Wo es direkt funktioniert
@@ -22,7 +22,8 @@ Ein Skill für Claude. Der Lexware-Skill verbindet Claude mit Lexware Office. Du
 | --- | --- |
 | **Claude Code** | Direkt: Das Skript `scripts/lexware.py` spricht mit der API. |
 | **Claude Desktop mit Plugin** | Direkt: Das Plugin bringt einen kleinen lokalen Server mit (`mcp/server.mjs`, braucht Node.js 18+). Der Schlüssel bleibt auf deinem Rechner. |
-| **Claude-App (Web, Handy)** | Vorbereitungsmodus: Claude baut alles fertig, du übernimmst es selbst. Die Code-Umgebung dort erreicht nur freigegebene Seiten. |
+| **Claude mit offiziellem Lexware-Connector** | Direkt über Lexwares eigenen Server, mit deinem Lexware-Login statt API-Schlüssel. Kein Quittungs-Upload, kein Datenschutz-Modus (siehe unten). |
+| **Claude-App (Web, Handy) ohne Connector** | Vorbereitungsmodus: Claude baut alles fertig, du übernimmst es selbst. Die Code-Umgebung dort erreicht nur freigegebene Seiten. |
 
 ## Installation
 
@@ -64,7 +65,25 @@ cp -r lexware-skill/skills/lexware ~/.claude/skills/
 
 Mit `cp` bekommst du nur den Skill. Er arbeitet dann über das Skript (braucht Python 3).
 
+## Offizieller Lexware-Connector (optional)
+
+Lexware betreibt seit November 2026 einen eigenen MCP-Server für Claude. Der Skill erkennt ihn und nutzt ihn, wenn kein Plugin da ist. Er schlägt ihn auch selbst vor, wenn er dir Arbeit spart, etwa wenn du sonst nur im Vorbereitungsmodus arbeiten könntest oder keinen API-Schlüssel anlegen kannst.
+
+**Einrichten:** In Claude unter Einstellungen → Konnektoren Lexware hinzufügen und mit deinem Lexware-Login anmelden. Die genauen Schritte stehen in der [Lexware-Hilfe](https://help.lexware.de/de-form/articles/932707-lexware-office-mit-claude-oder-chatgpt-verbinden-mcp-server). Voraussetzung ist Lexware Office XL; laut Lexware wird Claude Desktop unterstützt.
+
+**Was besser ist:** kein API-Schlüssel, kein Plugin, kein Node.js. Claude fragt vor jeder Aktion nach deiner Freigabe, und die Verbindung trennst du in Lexware unter Einstellungen → Erweiterungen.
+
+**Was fehlt:**
+
+- Dateien hochladen. Quittungen lädst du über den Link hoch, den Claude dir gibt, oder über das Plugin bzw. Claude Code.
+- Entwürfe lassen sich über den Connector später nicht festschreiben, ändern oder löschen. Das machst du in Lexware.
+- **Kein Datenschutz-Modus.** Über den Connector sieht Claude die Namen, Anschriften und E-Mail-Adressen deiner Kunden. Lexware schreibt das selbst in seiner Hilfe. Ist der Datenschutz-Modus an, nutzt der Skill den Connector nicht.
+
+Die Abläufe des Skills (Rechnung aus einem Satz, Mahnstufen, Angebot aus Sprachmemo, Monatsüberblick) funktionieren auch über den Connector.
+
 ## API-Schlüssel
+
+Nur für Plugin und Claude Code nötig, nicht für den offiziellen Connector.
 
 1. **Schlüssel anlegen:** In Lexware Office unter Erweiterungen → Public API (direkt: app.lexware.de/addons/public-api) einen Schlüssel erstellen. Am besten mit Zugriff auf alle Bereiche.
 2. **Claude geben:** Beim ersten Mal fragt Claude danach. Schick den Schlüssel einmal, Claude speichert ihn auf deinem Rechner und wiederholt ihn nie.
@@ -86,7 +105,7 @@ Der Skill legt alles als Entwurf an. Festschreiben, versenden und als bezahlt ma
 
 ## Datenschutz
 
-**Ohne Datenschutz-Modus (Standard):** Was du Claude schreibst und was Claude aus Lexware liest, geht an Anthropic. Dazu gehören Kundennamen, Anschriften, Beträge und Leistungen. Der API-Schlüssel bleibt auf deinem Rechner, und alles landet nur als Entwurf. Anthropic verarbeitet die Daten in den USA.
+**Ohne Datenschutz-Modus (Standard) und über den offiziellen Connector:** Was du Claude schreibst und was Claude aus Lexware liest, geht an Anthropic. Dazu gehören Kundennamen, Anschriften, Beträge und Leistungen. Der API-Schlüssel bleibt auf deinem Rechner, und alles landet nur als Entwurf. Anthropic verarbeitet die Daten in den USA. Beim offiziellen Connector gelten ab Claude die Bedingungen von Anthropic, nicht mehr die von Lexware.
 
 Arbeitest du mit Daten deiner Kunden, brauchst du in der Regel einen Auftragsverarbeitungsvertrag (AVV). Anthropic bietet ihn für die gewerblichen Angebote an (Claude Team, Enterprise und die API), nicht für Free, Pro und Max. Stand Dezember 2026, keine Rechtsberatung.
 
@@ -117,6 +136,7 @@ Ausschalten geht genauso mit `aus`. Claude schaltet ihn nur aus, wenn du es ausd
 - Was du selbst schreibst oder hochlädst, geht an Claude. Steht ein Name in deiner Nachricht, ist er gesendet.
 - Namen in Freitexten erkennt der Filter nur, wenn sie als Kontakt in Lexware stehen und mindestens drei Buchstaben haben.
 - In der Claude-App (Vorbereitungsmodus) gibt es keinen lokalen Filter. Claude arbeitet dort nur mit Platzhaltern, wenn du Kunden per Nummer nennst.
+- Über den offiziellen Lexware-Connector gibt es keinen Filter. Der Modus funktioniert nur mit dem Plugin in Claude Desktop oder in Claude Code. Ist er an, nutzt der Skill den Connector nicht.
 - In Claude Code hat Claude Zugriff auf dein Terminal. Der Skill verbietet Claude, die Zuordnungsdatei zu lesen oder Lexware am Filter vorbei aufzurufen, technisch verhindern kann er das dort nicht. Am dichtesten ist der Modus in Claude Desktop mit dem Plugin, wenn Claude dort keine weiteren Datei- oder Terminal-Werkzeuge hat.
 - Die Daten sind pseudonym, nicht anonym. Für dich bleiben sie personenbezogen, weil du die Zuordnung hast. Bei wenigen Kunden können Betrag, Datum und Leistung zusammen verraten, wer gemeint ist. Der Modus verringert, was an Anthropic geht. Einen AVV ersetzt er nicht.
 - Für Berufsgeheimnisträger wie Steuerberater oder Anwälte hilft der Modus, er beantwortet die Frage nach der Verschwiegenheitspflicht aber nicht. Das klärst du mit deiner Kammer oder deinem Datenschutzbeauftragten.
@@ -126,7 +146,7 @@ Ausschalten geht genauso mit `aus`. Claude schaltet ihn nur aus, wenn du es ausd
 ```
 skills/lexware/SKILL.md            Ablauf, Module, Regeln
 skills/lexware/modes/               eine Anleitung pro Modul
-skills/lexware/references/          Nachschlagewerk
+skills/lexware/references/          Nachschlagewerk, connector.md = offizieller Lexware-Connector
 skills/lexware/scripts/             Hilfsskripte (Python 3, ohne Zusatzpakete), datenschutz.py = Filter
 mcp/server.mjs                      lokaler Server für das Plugin (Node.js 18+, ohne Zusatzpakete)
 mcp/datenschutz.mjs                 Filter für den optionalen Datenschutz-Modus

@@ -2,6 +2,8 @@
 
 Ziel: Aus einem Sprachmemo oder Notizen nach dem Kundentermin wird ein fertiges Angebot. Sagt der Kunde Ja, wird mit einem Satz die Rechnung daraus.
 
+> **Über den offiziellen Lexware-Connector (Weg D):** Der Ablauf bleibt gleich, nur die Werkzeuge sind andere. Welche, steht in `references/connector.md`.
+
 ## Angebot bauen
 
 1. **Eingabe verstehen.** Sprachmemo (Transkript, Audio in der App diktiert) oder Stichpunkte. Zieh heraus:

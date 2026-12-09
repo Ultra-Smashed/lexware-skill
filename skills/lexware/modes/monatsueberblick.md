@@ -2,6 +2,8 @@
 
 Ziel: In 30 Sekunden sehen, wie der Monat gelaufen ist und was noch offen ist.
 
+> **Über den offiziellen Lexware-Connector (Weg D):** Der Ablauf bleibt gleich, nur die Werkzeuge sind andere. Welche, steht in `references/connector.md`.
+
 ## Ablauf
 
 1. Monat klären (Standard: letzter abgeschlossener Monat; „diesen Monat“ = laufender).

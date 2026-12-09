@@ -9,6 +9,10 @@ Ziel: Quittungen und Eingangsrechnungen landen sauber in Lexware.
 3. **Hochladen.** `python3 scripts/lexware.py beleg DATEI …` bzw. `lexware_upload_voucher` je Datei. Hat der Mensch „lad alle hoch“ gesagt, frag nicht nochmal nach.
 4. **Abgeben:** Tabelle mit Datei, Datum, Händler, Betrag, hochgeladen ja/nein. Dann: „Lexware liest die Belege jetzt aus. Unter Belege → Zu prüfen kurz kontrollieren und die Kategorie bestätigen.“
 
+## Über den offiziellen Lexware-Connector (Weg D)
+
+Der Connector kann keine Dateien hochladen. Gibt es zusätzlich das Skript (Weg B), lade darüber hoch. Sonst arbeite wie im Vorbereitungsmodus unten und gib den Upload-Link aus `get_app_deep_link` mit `link_type: file`. Lexware liest die hochgeladenen Dateien selbst aus. Einen Buchungsbeleg ohne Datei (`create_bookkeeping_voucher`) nur anlegen, wenn der Mensch das ausdrücklich will. Details in `references/connector.md`.
+
 ## Ohne Zugang (Vorbereitungsmodus)
 
 1. Lies jedes Foto bzw. PDF und erfasse: Datum, Händler, Rechnungsnummer (falls vorhanden), Netto, USt-Satz, USt-Betrag, Brutto, Zahlungsart, vermutete Kategorie (z. B. Bürobedarf, Bewirtung, Software, Reisekosten).

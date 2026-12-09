@@ -2,6 +2,8 @@
 
 Ziel: Der Mensch weiß in einer Minute, wer ihm wie viel schuldet, und hat die passende Nachricht fertig.
 
+> **Über den offiziellen Lexware-Connector (Weg D):** Der Ablauf bleibt gleich, nur die Werkzeuge sind andere. Welche, steht in `references/connector.md`.
+
 ## Ablauf
 
 1. **Liste holen.** `offen` (alle offenen) und `offen --ueberfaellig` (über Fälligkeit). Bzw. `voucherlist` mit `voucherType=invoice` und `voucherStatus=open` / `overdue`.

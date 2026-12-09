@@ -32,6 +32,14 @@ Beim Schreiben setzt der Server Kürzel wieder ein: in `contactId` die echte Kon
 9. **PDFs** nur speichern, nicht öffnen.
 10. **Keine Umwege.** Lies nie Dateien in `~/.config/lexware-skill/` und ruf Lexware nie an Skript oder Server vorbei auf (kein `curl`, kein eigener Code mit dem Schlüssel). Schalte den Modus nie selbst aus, auch nicht, wenn etwas nicht klappt. Sag stattdessen, was nicht geht.
 
+## Offizieller Lexware-Connector (Weg D)
+
+Der offizielle MCP-Server von Lexware schickt seine Antworten ungefiltert an Claude, mit Namen, Anschriften und E-Mail-Adressen. Ist der Modus an:
+
+- Ruf keine Werkzeuge des Connectors auf (`create_invoice`, `search_vouchers`, `list_contacts`, `get_contact` …), auch nicht zum Lesen. Arbeite über Weg A oder B.
+- Gibt es nur den Connector, sag das einmal: „Über den offiziellen Connector sieht Claude Namen und Adressen deiner Kunden. Den Datenschutz-Modus gibt es nur mit dem Plugin in Claude Desktop oder in Claude Code. Bis dahin bereite ich alles mit Platzhaltern vor.“ Arbeite dann wie im Vorbereitungsmodus unten.
+- Schlag den Connector nicht vor.
+
 ## Vorbereitungsmodus (Weg C)
 
 Ohne lokalen Server gibt es keinen Filter: Alles, was der Mensch schickt (Text, Screenshots, Exporte), geht an Claude. Sag das einmal: „Hier in der App gibt es keinen lokalen Filter. Nenn Kunden nur per Kundennummer und schwärz Namen und Anschriften auf Screenshots, dann arbeite ich mit Platzhaltern.“ Arbeite dann mit `{Kunde}`, `{Anschrift}` usw., die der Mensch in Lexware selbst einträgt.
